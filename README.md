@@ -45,7 +45,7 @@ In `.env`, set these (the rest can stay as they are):
 | Ask the match (typing or voice) | Working |
 | AI innings summary | Working |
 | Running two server instances with Redis | Working locally |
-| Wicket alerts | Working on phones |
+| Wicket alerts | Working |
 | Offline scorecard | Working |
 
 If the AI is busy, the app shows plain text instead.
