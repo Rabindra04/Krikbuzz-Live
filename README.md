@@ -8,9 +8,10 @@ It runs on free hosting, so the first visit can take about a minute to wake up.
 
 ## Test login
 
-| Email | Password |
-|---|---|
-| demo@email.com | demo1234@ |
+| Role | Email | Password |
+|---|---|---|
+| Fan | demo@email.com | demo1234@ |
+| Admin | admin@krikbuzz.local | Ra@Dep#67@D |
 
 ## Setup
 
