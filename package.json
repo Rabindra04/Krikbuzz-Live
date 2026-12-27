@@ -1,0 +1,28 @@
+{
+  "name": "krikbuzz-live",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Krikbuzz Live - a real-time cricket match centre with AI",
+  "workspaces": [
+    "server",
+    "web"
+  ],
+  "engines": {
+    "node": ">=20.11"
+  },
+  "scripts": {
+    "db:up": "docker compose up -d postgres redis",
+    "db:down": "docker compose down",
+    "migrate": "npm run migrate -w server",
+    "dev": "npm run dev -w server",
+    "build": "npm run build -w server && npm run build -w web",
+    "start": "npm run start -w server",
+    "test": "npm run test -w server && npm run test -w web",
+    "make-admin": "npm run make-admin -w server --",
+    "watch-live": "npm run watch-live -w server --",
+    "check-ai": "npm run check-ai -w server",
+    "dev:web": "npm run dev -w web",
+    "test:server": "npm run test -w server",
+    "test:web": "npm run test -w web"
+  }
+}

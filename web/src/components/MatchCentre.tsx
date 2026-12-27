@@ -1,0 +1,93 @@
+import { useEffect, useState } from "react";
+import type { ConnectionStatus } from "../live/socket";
+import { useLiveMatch } from "../live/useLiveMatch";
+import { BallFeed } from "./BallFeed";
+import { Chat } from "./Chat";
+import { Leaderboard } from "./Leaderboard";
+import { PredictionCard } from "./PredictionCard";
+import { Scoreboard } from "./Scoreboard";
+
+function useOnline(): boolean {
+  const [online, setOnline] = useState(() => navigator.onLine !== false);
+  useEffect(() => {
+    const on = () => setOnline(true);
+    const off = () => setOnline(false);
+    window.addEventListener("online", on);
+    window.addEventListener("offline", off);
+    return () => {
+      window.removeEventListener("online", on);
+      window.removeEventListener("offline", off);
+    };
+  }, []);
+  return online;
+}
+
+function ConnectionBar({ status, online }: { status: ConnectionStatus; online: boolean }) {
+  const [tone, text] = !online
+    ? (["down", "You are offline. Missed balls will load when your network is back."] as const)
+    : status === "live"
+      ? (["live", "Live"] as const)
+      : status === "connecting"
+        ? (["wait", "Connecting to the live feed…"] as const)
+        : status === "reconnecting"
+          ? (["down", "Connection lost. Reconnecting…"] as const)
+          : (["down", "Live updates are not available for this match."] as const);
+  return (
+    <p className={`connection ${tone}`} role="status">
+      <span className="dot" aria-hidden="true" />
+      {text}
+    </p>
+  );
+}
+
+export function MatchCentre({ matchId, onLogin }: { matchId: string; onLogin: () => void }) {
+  const match = useLiveMatch(matchId);
+  const online = useOnline();
+  // Goes up when the fan makes a pick, so the leaderboard shows them straight away.
+  const [picks, setPicks] = useState(0);
+
+  if (match.phase === "loading") {
+    return (
+      <div className="stack" role="status" aria-busy="true">
+        <span className="sr-only">Loading the match…</span>
+        <div className="skeleton tall" />
+        <div className="skeleton" />
+        <div className="skeleton tall" />
+      </div>
+    );
+  }
+
+  if (match.phase === "error" || !match.scoreboard) {
+    return (
+      <section className="card problem" role="alert">
+        <span className="problem-mark" aria-hidden="true">
+          !
+        </span>
+        <h1>We could not load the match</h1>
+        <p>{match.error ?? "Something went wrong. Try again."}</p>
+        <button type="button" className="primary" onClick={match.retry}>
+          Try again
+        </button>
+      </section>
+    );
+  }
+
+  const balls = match.feed.balls;
+  const newest = balls[balls.length - 1];
+  // Changes when an over starts or ends or the innings turns: time to ask the server again.
+  const overKey = newest
+    ? [newest.game, newest.innings, newest.over, newest.score.legalBalls % 6 === 0, newest.score.wickets].join(".")
+    : "none";
+  return (
+    <div className="stack match">
+      <ConnectionBar status={match.connection} online={online} />
+      <div className="column">
+        <Scoreboard scoreboard={match.scoreboard} newest={newest} />
+        <PredictionCard matchId={matchId} overKey={overKey} onLogin={onLogin} onPick={() => setPicks((n) => n + 1)} />
+        <Leaderboard matchId={matchId} refreshKey={`${overKey}.${picks}`} />
+        <Chat matchId={matchId} live={match.connection === "live"} onChat={match.onChat} onLogin={onLogin} />
+      </div>
+      <BallFeed balls={balls} />
+    </div>
+  );
+}

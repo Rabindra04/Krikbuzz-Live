@@ -1,0 +1,1129 @@
+/* Krikbuzz Live: mobile first. One column on a phone, two on a wide screen.
+   Two looks: "dark" (night match, the default) and "light" (day match). */
+:root {
+  --bg: #070c18;
+  --glow-1: rgba(61, 220, 132, 0.16);
+  --glow-2: rgba(76, 140, 255, 0.16);
+  --surface: #0f1728;
+  --surface-2: #18233a;
+  --line: rgba(255, 255, 255, 0.09);
+  --text: #f2f5fa;
+  --muted: #98a4bb;
+  --accent: #3ddc84;
+  --accent-ink: #04200f;
+  --amber: #ffb547;
+  --wicket: #ff5d5d;
+  --wicket-ink: #2c0502;
+  --four: #4cc2ff;
+  --four-ink: #04202e;
+  --six: #ffb547;
+  --six-ink: #2b1a00;
+  --shadow: 0 18px 40px -18px rgba(0, 0, 0, 0.7);
+  --bar: rgba(7, 12, 24, 0.78);
+  --radius: 20px;
+  --display: "Barlow Condensed", "Arial Narrow", system-ui, sans-serif;
+  --body: "Plus Jakarta Sans Variable", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color-scheme: dark;
+}
+
+:root[data-theme="light"] {
+  --bg: #f4f1ea;
+  --glow-1: rgba(11, 138, 78, 0.12);
+  --glow-2: rgba(255, 181, 71, 0.2);
+  --surface: #ffffff;
+  --surface-2: #f1eee6;
+  --line: rgba(17, 24, 39, 0.1);
+  --text: #111827;
+  --muted: #586174;
+  --accent: #0b8a4e;
+  --accent-ink: #ffffff;
+  --amber: #9a5b00;
+  --wicket: #d43030;
+  --wicket-ink: #ffffff;
+  --four: #0b76b8;
+  --four-ink: #ffffff;
+  --six: #f0a01e;
+  --six-ink: #2b1a00;
+  --shadow: 0 18px 40px -22px rgba(30, 40, 60, 0.35);
+  --bar: rgba(244, 241, 234, 0.82);
+  color-scheme: light;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background:
+    radial-gradient(70% 45% at 0% 0%, var(--glow-1), transparent 70%) fixed,
+    radial-gradient(70% 45% at 100% 0%, var(--glow-2), transparent 70%) fixed,
+    var(--bg);
+  color: var(--text);
+  font: 16px/1.5 var(--body);
+  min-height: 100dvh;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+p,
+ol,
+dl,
+dd {
+  margin: 0;
+}
+
+ol {
+  padding: 0;
+  list-style: none;
+}
+
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.skip {
+  position: absolute;
+  left: 12px;
+  top: -60px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  padding: 8px 12px;
+  border-radius: 8px;
+  z-index: 10;
+}
+.skip:focus {
+  top: 12px;
+}
+
+/* Top bar */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 60px;
+  padding: 8px max(16px, env(safe-area-inset-right)) 8px max(16px, env(safe-area-inset-left));
+  background: var(--bar);
+  backdrop-filter: blur(14px) saturate(1.4);
+  -webkit-backdrop-filter: blur(14px) saturate(1.4);
+  border-bottom: 1px solid var(--line);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 1.55rem;
+  line-height: 1;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.brand .logo {
+  width: 28px;
+  height: 28px;
+  color: var(--wicket);
+  flex: none;
+}
+.brand span {
+  background: var(--accent);
+  color: var(--accent-ink);
+  padding: 3px 7px 2px;
+  border-radius: 6px;
+  font-size: 0.62em;
+  letter-spacing: 0.08em;
+}
+
+.actions,
+.who {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.who .name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 24vw;
+  font-weight: 600;
+  font-size: 0.9375rem;
+}
+.avatar {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  flex: none;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--accent), var(--four));
+  color: var(--accent-ink);
+  font-weight: 800;
+  font-size: 0.875rem;
+}
+
+main {
+  max-width: 620px;
+  margin: 0 auto;
+  padding: 16px max(16px, env(safe-area-inset-right)) calc(40px + env(safe-area-inset-bottom))
+    max(16px, env(safe-area-inset-left));
+  outline: none;
+}
+
+.stack,
+.scoreboard,
+.column {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  align-content: start;
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 16px;
+  box-shadow: var(--shadow);
+}
+
+.muted {
+  color: var(--muted);
+}
+.label {
+  color: var(--muted);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+
+/* Buttons: at least 44px tall so they are easy to tap. */
+button {
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  cursor: pointer;
+  white-space: nowrap;
+  font-weight: 700;
+  font-size: 0.9375rem;
+  transition:
+    background 0.15s,
+    transform 0.1s,
+    box-shadow 0.15s;
+}
+button:active {
+  transform: scale(0.97);
+}
+button:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+.primary {
+  background: var(--accent);
+  color: var(--accent-ink);
+  box-shadow: 0 10px 24px -10px var(--accent);
+}
+.primary:hover {
+  filter: brightness(1.08);
+}
+.ghost {
+  background: var(--surface);
+  border-color: var(--line);
+}
+.ghost:hover {
+  background: var(--surface-2);
+}
+.icon {
+  width: 44px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  background: var(--surface);
+  border-color: var(--line);
+}
+.icon:hover {
+  background: var(--surface-2);
+}
+.icon svg {
+  width: 20px;
+  height: 20px;
+}
+
+/* Connection */
+.connection {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--muted);
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+}
+.connection .dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--muted);
+  flex: none;
+}
+.connection.live {
+  color: var(--wicket);
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  font-size: 0.75rem;
+}
+.connection.live .dot {
+  background: var(--wicket);
+  animation: ping 1.6s ease-out infinite;
+}
+.connection.down {
+  color: var(--amber);
+}
+.connection.down .dot {
+  background: var(--amber);
+}
+
+/* The big score card. It keeps its night colours in both looks, like a stadium screen. */
+.hero {
+  --text: #ffffff;
+  --muted: #b4bfd6;
+  --line: rgba(255, 255, 255, 0.12);
+  --accent: #3ddc84;
+  --accent-ink: #04200f;
+  position: relative;
+  overflow: hidden;
+  color: var(--text);
+  border-radius: 24px;
+  padding: 18px 18px 20px;
+  background:
+    radial-gradient(90% 80% at 0% 0%, hsl(var(--h, 150) 80% 45% / 0.5), transparent 62%),
+    radial-gradient(70% 70% at 100% 100%, rgba(61, 220, 132, 0.2), transparent 65%),
+    linear-gradient(160deg, #101b33, #0a1122);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 0 24px 50px -24px hsl(var(--h, 150) 80% 40% / 0.6), var(--shadow);
+}
+.hero::after {
+  /* faint pitch stripes */
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.025) 0 28px, transparent 28px 56px);
+  pointer-events: none;
+}
+.hero > * {
+  position: relative;
+  z-index: 1;
+}
+.eyebrow {
+  color: var(--muted);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+}
+.matchup {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-top: 14px;
+}
+.side {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.side.away {
+  opacity: 0.72;
+}
+.badge {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  flex: none;
+  border-radius: 14px;
+  background: linear-gradient(140deg, hsl(var(--h) 85% 58%), hsl(calc(var(--h) + 40) 80% 38%));
+  color: #fff;
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 1.15rem;
+  letter-spacing: 0.03em;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.25);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+}
+.team {
+  font-weight: 700;
+  font-size: 0.9375rem;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+.tag {
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: 0.625rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+}
+.tag.on {
+  color: var(--accent);
+}
+.headline {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 14px;
+}
+.score {
+  font-family: var(--display);
+  font-size: clamp(3.8rem, 18vw, 7rem);
+  white-space: nowrap;
+  font-weight: 700;
+  line-height: 0.86;
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+  animation: bump 0.45s ease-out;
+  transform-origin: left bottom;
+}
+.score .slash {
+  color: var(--accent);
+  margin: 0 0.04em;
+  font-weight: 600;
+}
+.rates {
+  display: grid;
+  gap: 8px;
+  text-align: right;
+  white-space: nowrap;
+  flex: none;
+  font-variant-numeric: tabular-nums;
+  padding-bottom: 4px;
+}
+.rates dt {
+  color: var(--muted);
+  font-size: 0.625rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+}
+.rates dd {
+  font-family: var(--display);
+  font-size: 1.75rem;
+  font-weight: 700;
+  line-height: 1;
+}
+.rates .of {
+  color: var(--muted);
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+.progress {
+  margin-top: 16px;
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  overflow: hidden;
+}
+.progress span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--accent), #b8ff6a);
+  transition: width 0.5s ease;
+}
+.progress-label {
+  margin-top: 7px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.note {
+  margin-top: 14px;
+  padding: 10px 14px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  font-size: 0.9375rem;
+}
+.note.chase strong {
+  font-family: var(--display);
+  font-size: 1.35em;
+  line-height: 1;
+  color: #ffb547;
+}
+.note.result {
+  background: var(--accent);
+  border-color: transparent;
+  color: var(--accent-ink);
+  font-weight: 800;
+}
+.first-innings {
+  margin-top: 10px;
+  color: var(--muted);
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+.last-game {
+  color: var(--muted);
+  font-size: 0.875rem;
+  padding: 0 4px;
+}
+
+/* FOUR! SIX! WICKET! Shown for a moment when the newest ball is a big one. */
+.moment {
+  position: absolute !important;
+  top: 14px;
+  right: 14px;
+  z-index: 2;
+  padding: 4px 12px 2px;
+  border-radius: 10px;
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 1.5rem;
+  line-height: 1.1;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  transform: rotate(-4deg);
+  animation: moment 3.2s ease-out both;
+}
+.moment.four {
+  background: #4cc2ff;
+  color: #04202e;
+}
+.moment.six {
+  background: #ffb547;
+  color: #2b1a00;
+}
+.moment.wicket {
+  background: #ff5d5d;
+  color: #2c0502;
+}
+
+/* At the crease */
+.players {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+.players th,
+.players td {
+  padding: 9px 4px;
+  text-align: right;
+  border-top: 1px solid var(--line);
+  font-size: 0.9375rem;
+}
+.players thead th {
+  border-top: 0;
+  padding-top: 0;
+  color: var(--muted);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+.players abbr {
+  text-decoration: none;
+}
+.players th:first-child {
+  text-align: left;
+  font-weight: 600;
+  width: 46%;
+}
+.players td:nth-child(2) {
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 1.3rem;
+  line-height: 1;
+}
+.players td:last-child {
+  color: var(--muted);
+}
+.players .on-strike th {
+  font-weight: 800;
+}
+.strike {
+  color: var(--accent);
+}
+.bowler {
+  margin-top: 4px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+}
+.players + .bowler {
+  margin-top: 0;
+}
+.bowler .label,
+.bowler .figures {
+  flex: none;
+  white-space: nowrap;
+}
+.bowler .who-bowls {
+  font-weight: 600;
+  min-width: 0;
+}
+.bowler .figures {
+  margin-left: auto;
+  font-family: var(--display);
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  font-size: 1.2rem;
+  line-height: 1;
+}
+.bowler .figures.yet {
+  font-family: inherit;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+.this-over {
+  margin-top: 14px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: var(--surface-2);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.this-over .label {
+  flex: none;
+}
+.this-over ol {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+/* The round chip for one ball */
+.chip {
+  display: inline-grid;
+  place-items: center;
+  min-width: 34px;
+  height: 34px;
+  padding: 0 7px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  font-size: 0.8125rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+.chip.dot {
+  color: var(--muted);
+}
+.chip.four {
+  background: var(--four);
+  border-color: transparent;
+  color: var(--four-ink);
+}
+.chip.six {
+  background: var(--six);
+  border-color: transparent;
+  color: var(--six-ink);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--six) 25%, transparent);
+}
+.chip.wicket {
+  background: var(--wicket);
+  border-color: transparent;
+  color: var(--wicket-ink);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--wicket) 25%, transparent);
+}
+.chip.extra {
+  border-style: dashed;
+  border-color: var(--muted);
+}
+
+/* Ball feed */
+.feed {
+  padding: 16px 12px 8px;
+}
+.feed h2 {
+  font-family: var(--display);
+  font-size: 1.4rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  line-height: 1;
+  padding: 0 4px 8px;
+}
+.feed .group {
+  margin: 10px 0 6px;
+  padding: 7px 12px;
+  border-radius: 10px;
+  background: var(--surface-2);
+  color: var(--muted);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+.feed .row {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  grid-template-areas: "chip what after" "over what after";
+  align-items: center;
+  column-gap: 12px;
+  row-gap: 2px;
+  padding: 10px 8px;
+  border-bottom: 1px solid var(--line);
+}
+.feed .row .chip {
+  grid-area: chip;
+  justify-self: center;
+}
+.feed .over {
+  grid-area: over;
+  text-align: center;
+  font-size: 0.6875rem;
+  font-weight: 600;
+}
+.feed .what {
+  grid-area: what;
+}
+.feed .after {
+  grid-area: after;
+}
+.feed .row.four,
+.feed .row.six,
+.feed .row.wicket {
+  border-bottom-color: transparent;
+  border-radius: 14px;
+  margin: 3px 0;
+}
+.feed .row.four {
+  background: color-mix(in srgb, var(--four) 13%, transparent);
+}
+.feed .row.six {
+  background: color-mix(in srgb, var(--six) 15%, transparent);
+}
+.feed .row.wicket {
+  background: color-mix(in srgb, var(--wicket) 20%, transparent);
+  box-shadow: inset 4px 0 0 var(--wicket);
+}
+.feed .row.wicket .what,
+.feed .row.wicket .after {
+  color: var(--wicket);
+}
+.feed .row.wicket .commentary {
+  color: var(--text);
+}
+.feed .row.four .what,
+.feed .row.six .what,
+.feed .row.wicket .what {
+  font-weight: 700;
+}
+/* Only the newest ball slides in. */
+.feed li:first-child .row {
+  animation: arrive 0.5s ease-out;
+}
+.feed li:last-child .row {
+  border-bottom-color: transparent;
+}
+.feed .over,
+.feed .after {
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+.feed .after {
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 1.15rem;
+}
+.feed .what {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-size: 0.9375rem;
+  line-height: 1.4;
+}
+.feed .commentary {
+  display: block;
+  color: var(--muted);
+  font-size: 0.875rem;
+  font-weight: 400;
+}
+.empty {
+  color: var(--muted);
+  padding: 28px 12px 24px;
+  text-align: center;
+}
+
+/* Predictions and leaderboard */
+.predict,
+.board {
+  display: grid;
+  gap: 10px;
+}
+.predict h2,
+.board h2 {
+  font-family: var(--display);
+  font-size: 1.4rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  line-height: 1;
+}
+.predict .hint {
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+.buckets {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+.buckets button {
+  min-height: 56px;
+  padding: 0 4px;
+  border-radius: 14px;
+  background: var(--surface-2);
+  border-color: var(--line);
+  font-size: 1.05rem;
+}
+.buckets button:disabled {
+  cursor: default;
+}
+.buckets button[aria-pressed="true"] {
+  opacity: 1;
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-color: var(--accent);
+}
+.predict .said {
+  font-weight: 600;
+  font-size: 0.9375rem;
+}
+.predict .said:empty {
+  display: none;
+}
+.history {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.history li,
+.board li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 0;
+  border-top: 1px solid var(--line);
+  font-size: 0.9375rem;
+}
+.history strong,
+.board strong {
+  white-space: nowrap;
+}
+.board .name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.board .rank {
+  width: 2ch;
+  color: var(--muted);
+  font-weight: 700;
+}
+.board li.me {
+  color: var(--accent);
+  font-weight: 700;
+}
+
+/* Fan chat */
+.chat {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+}
+.chat h2 {
+  font-family: var(--display);
+  font-size: 1.4rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  line-height: 1;
+}
+.chat .log {
+  height: 260px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-top: 1px solid var(--line);
+  padding-top: 8px;
+  font-size: 0.9375rem;
+  overflow-wrap: anywhere;
+}
+.chat .log p {
+  padding: 3px 0;
+}
+.chat .log strong {
+  margin-right: 8px;
+  color: var(--four);
+}
+.chat .log .mine strong {
+  color: var(--accent);
+}
+.chat form {
+  display: flex;
+  gap: 8px;
+}
+.chat input {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+  color: var(--text);
+  font-size: 1rem;
+}
+
+/* Loading and error */
+.skeleton {
+  height: 110px;
+  border-radius: var(--radius);
+  background: linear-gradient(100deg, var(--surface) 30%, var(--surface-2) 50%, var(--surface) 70%);
+  background-size: 300% 100%;
+  animation: shimmer 1.4s linear infinite;
+}
+.skeleton.tall {
+  height: 270px;
+  border-radius: 24px;
+}
+.problem {
+  display: grid;
+  gap: 12px;
+  justify-items: center;
+  text-align: center;
+  padding: 36px 20px;
+  margin-top: 8px;
+}
+.problem-mark {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--wicket) 18%, transparent);
+  color: var(--wicket);
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 1.8rem;
+}
+.problem h1 {
+  font-family: var(--display);
+  font-size: 1.7rem;
+  text-transform: uppercase;
+  line-height: 1.05;
+}
+.problem p {
+  color: var(--muted);
+}
+
+/* Log in / sign up */
+.auth {
+  max-width: 440px;
+  margin: 12px auto 0;
+  padding: 24px 20px;
+  background:
+    radial-gradient(90% 50% at 50% 0%, color-mix(in srgb, var(--accent) 16%, transparent), transparent 70%),
+    var(--surface);
+}
+.auth h1 {
+  font-family: var(--display);
+  font-size: 2.2rem;
+  font-weight: 700;
+  line-height: 1;
+  text-transform: uppercase;
+  letter-spacing: 0.01em;
+}
+.auth .muted {
+  margin-top: 8px;
+  font-size: 0.9375rem;
+}
+.switch {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  margin: 18px 0;
+  padding: 4px;
+  background: var(--surface-2);
+  border-radius: 999px;
+}
+.switch button {
+  background: transparent;
+  color: var(--muted);
+  min-height: 40px;
+}
+.switch button[aria-pressed="true"] {
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 2px 8px -2px rgba(0, 0, 0, 0.35);
+}
+.auth form {
+  display: grid;
+  gap: 14px;
+}
+.auth label {
+  display: grid;
+  gap: 6px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+.auth input {
+  min-height: 50px;
+  padding: 0 16px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+  color: var(--text);
+  font-size: 1rem; /* 16px keeps iPhones from zooming in on focus */
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s;
+}
+.auth input:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 22%, transparent);
+}
+.auth .primary {
+  min-height: 50px;
+  margin-top: 4px;
+  font-size: 1rem;
+}
+.form-error {
+  color: var(--wicket);
+  background: color-mix(in srgb, var(--wicket) 12%, transparent);
+  border-radius: 12px;
+  padding: 10px 14px;
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+@keyframes ping {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--wicket) 60%, transparent);
+  }
+  100% {
+    box-shadow: 0 0 0 8px transparent;
+  }
+}
+@keyframes bump {
+  0% {
+    transform: scale(1.06);
+    color: var(--accent);
+  }
+}
+@keyframes moment {
+  0% {
+    opacity: 0;
+    transform: rotate(-4deg) scale(0.4);
+  }
+  8% {
+    opacity: 1;
+    transform: rotate(-4deg) scale(1.15);
+  }
+  14%,
+  80% {
+    opacity: 1;
+    transform: rotate(-4deg) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: rotate(-4deg) scale(0.9);
+  }
+}
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+}
+@keyframes shimmer {
+  to {
+    background-position: -300% 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+  .moment {
+    display: none;
+  }
+}
+
+/* Small phones: the initial in the circle is enough; the name stays for screen readers. */
+@media (max-width: 419px) {
+  .who .name {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
+}
+
+/* Wide screens: scoreboard and predictions on the left, ball feed on the right. */
+@media (min-width: 960px) {
+  main {
+    max-width: 1080px;
+    padding-top: 28px;
+  }
+  .stack.match {
+    grid-template-columns: minmax(0, 440px) minmax(0, 1fr);
+    column-gap: 20px;
+    align-items: start;
+  }
+  .stack.match .connection {
+    grid-column: 1 / -1;
+  }
+  .score {
+    font-size: 7rem;
+  }
+}
