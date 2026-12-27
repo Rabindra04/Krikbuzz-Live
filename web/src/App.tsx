@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AuthProvider, useAuth } from "./auth";
 import { AuthForm } from "./components/AuthForm";
 import { MatchCentre } from "./components/MatchCentre";
@@ -15,6 +15,14 @@ function Shell() {
   const [matchId] = useState(matchIdFromAddress);
   const [theme, toggleTheme] = useTheme();
   const otherLook = theme === "dark" ? "light" : "dark";
+
+  // Moving between screens takes keyboard and screen-reader users to the new one.
+  const main = useRef<HTMLElement>(null);
+  const shown = useRef(view);
+  useEffect(() => {
+    if (shown.current !== view) main.current?.focus();
+    shown.current = view;
+  }, [view]);
 
   return (
     <>
@@ -81,7 +89,7 @@ function Shell() {
         ) : null}
         </div>
       </header>
-      <main id="main" tabIndex={-1}>
+      <main id="main" tabIndex={-1} ref={main}>
         {view === "auth" && !auth.user ? (
           <AuthForm onDone={() => setView("match")} onCancel={() => setView("match")} />
         ) : (

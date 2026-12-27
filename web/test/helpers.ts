@@ -1,3 +1,4 @@
+import { act } from "@testing-library/react";
 import type { Ball, Scoreboard } from "../src/types";
 
 export function makeBall(seq: number, overrides: Partial<Ball> = {}): Ball {
@@ -98,14 +99,14 @@ export class FakeWebSocket {
   // What the server (or the network) does:
   accept() {
     this.readyState = 1;
-    this.onopen?.({});
+    act(() => this.onopen?.({}));
   }
   send(data: unknown) {
-    this.onmessage?.({ data: typeof data === "string" ? data : JSON.stringify(data) });
+    act(() => this.onmessage?.({ data: typeof data === "string" ? data : JSON.stringify(data) }));
   }
   drop(code = 1006) {
     this.readyState = 3;
-    this.onclose?.({ code });
+    act(() => this.onclose?.({ code }));
   }
 }
 

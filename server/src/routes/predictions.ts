@@ -12,7 +12,7 @@ export const predictionsRouter = Router();
 const schema = z.object({
   innings: z.number().int("innings must be 1 or 2").min(1, "innings must be 1 or 2").max(2, "innings must be 1 or 2"),
   over: z.number().int("over must be a whole number, 0 or more").min(0, "over must be a whole number, 0 or more"),
-  bucket: z.enum(BUCKETS, { errorMap: () => ({ message: "bucket must be 0-5, 6-10 or 11+" }) }),
+  bucket: z.enum(BUCKETS, { error: "bucket must be 0-5, 6-10 or 11+" }),
 });
 
 // POST /api/matches/:id/predictions {innings, over, bucket} -> 201 { prediction }

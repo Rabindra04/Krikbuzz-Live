@@ -1,3 +1,4 @@
+import type { Ball } from "../types";
 import { useEffect, useState } from "react";
 import type { ConnectionStatus } from "../live/socket";
 import { useLiveMatch } from "../live/useLiveMatch";
@@ -41,6 +42,13 @@ function ConnectionBar({ status, online }: { status: ConnectionStatus; online: b
   );
 }
 
+function announcement(ball: Ball | undefined): string {
+  if (!ball) return "";
+  const what = ball.isWicket ? "Wicket!" : ball.runsBat === 6 ? "Six!" : ball.runsBat === 4 ? "Four!" : "";
+  if (!what) return "";
+  return `${what} ${ball.battingTeam} ${ball.score.runs} for ${ball.score.wickets} after ${ball.score.overs} overs.`;
+}
+
 export function MatchCentre({ matchId, onLogin }: { matchId: string; onLogin: () => void }) {
   const match = useLiveMatch(matchId);
   const online = useOnline();
@@ -81,6 +89,11 @@ export function MatchCentre({ matchId, onLogin }: { matchId: string; onLogin: ()
     : "none";
   return (
     <div className="stack match">
+      <h1 className="sr-only">{match.scoreboard.title}</h1>
+      {/* Screen readers hear the big moments, not every ball. */}
+      <p className="sr-only" aria-live="polite" data-testid="announce">
+        {announcement(newest)}
+      </p>
       <ConnectionBar status={match.connection} online={online} />
       <div className="column">
         <Scoreboard scoreboard={match.scoreboard} newest={newest} />

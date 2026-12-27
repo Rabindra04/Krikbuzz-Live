@@ -30,7 +30,7 @@ feedRouter.get("/matches/:id/scoreboard", async (req, res) => {
 
 const simulateSchema = z.object({
   balls: z
-    .number({ invalid_type_error: "balls must be a whole number from 1 to 120" })
+    .number({ error: "balls must be a whole number from 1 to 120" })
     .int("balls must be a whole number from 1 to 120")
     .min(1, "balls must be a whole number from 1 to 120")
     .max(120, "balls must be a whole number from 1 to 120")

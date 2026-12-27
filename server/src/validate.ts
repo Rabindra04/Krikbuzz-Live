@@ -2,7 +2,7 @@ import type { z } from "zod";
 import { HttpError } from "./middleware/error.js";
 
 /** Checks a request body against a schema. Bad input becomes a 400 with a readable message. */
-export function parse<T>(schema: z.ZodType<T, z.ZodTypeDef, unknown>, body: unknown): T {
+export function parse<T>(schema: z.ZodType<T>, body: unknown): T {
   const result = schema.safeParse(body ?? {});
   if (!result.success) {
     const issue = result.error.issues[0]!;
