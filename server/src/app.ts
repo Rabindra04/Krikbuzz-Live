@@ -3,6 +3,7 @@ import express from "express";
 import { config } from "./config.js";
 import { errorHandler, notFound } from "./middleware/error.js";
 import { adminRouter } from "./routes/admin.js";
+import { summariesRouter } from "./routes/summaries.js";
 import { askRouter } from "./routes/ask.js";
 import { authRouter } from "./routes/auth.js";
 import { chatRouter } from "./routes/chat.js";
@@ -25,6 +26,7 @@ export function createApp() {
   app.use("/api", predictionsRouter);
   app.use("/api", chatRouter);
   app.use("/api", askRouter);
+  app.use("/api", summariesRouter);
   app.use("/api", adminRouter);
 
   app.use(notFound);

@@ -1,6 +1,7 @@
 import type { IncomingMessage, Server } from "node:http";
 import type { Duplex } from "node:stream";
 import { WebSocket, WebSocketServer } from "ws";
+import { remoteEvents } from "../bus/bridge.js";
 import { chatEvents } from "../chat/events.js";
 import type { ChatMessage } from "../chat/messages.js";
 import { query } from "../db/pool.js";
@@ -191,6 +192,11 @@ export function attachHub(server: Server, { heartbeatMs = 30_000 } = {}): Hub {
   feedEvents.on("ball", onBall);
   chatEvents.on("message", onChat);
 
+  // The same three things, when another instance did them.
+  remoteEvents.on("ball", onBall);
+  remoteEvents.on("commentary", onCommentary);
+  remoteEvents.on("message", onChat);
+
   // A phone that lost its network never says goodbye: ping, and drop the silent ones.
   const heartbeat = setInterval(() => {
     for (const socket of wss.clients) {
@@ -210,6 +216,9 @@ export function attachHub(server: Server, { heartbeatMs = 30_000 } = {}): Hub {
       feedEvents.off("ball", onBall);
       feedEvents.off("commentary", onCommentary);
       chatEvents.off("message", onChat);
+      remoteEvents.off("ball", onBall);
+      remoteEvents.off("commentary", onCommentary);
+      remoteEvents.off("message", onChat);
       server.off("upgrade", onUpgrade);
       for (const socket of wss.clients) socket.terminate();
       rooms.clear();

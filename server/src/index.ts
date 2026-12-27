@@ -1,5 +1,7 @@
 import http from "node:http";
 import { createApp } from "./app.js";
+import { startSummaries } from "./summary/summary.js";
+import { startBridge } from "./bus/bridge.js";
 import { startCommentary } from "./commentary/service.js";
 import { seedAdmin } from "./auth/seed-admin.js";
 import { config } from "./config.js";
@@ -22,11 +24,13 @@ async function main() {
   // One http server for both: the Express API and the WebSocket hub at /ws.
   const server = http.createServer(createApp());
   const hub = attachHub(server);
+  const bridge = startBridge(config.redisUrl);
   server.listen(config.port, () => {
     console.log(`[api] Krikbuzz Live listening on http://localhost:${config.port}`);
   });
 
   const stopCommentary = startCommentary();
+  const stopSummaries = startSummaries();
 
   // The always-live demo match: a new ball every few seconds, forever.
   const stopSimulators = config.simulatorEnabled
@@ -37,6 +41,8 @@ async function main() {
     console.log(`[api] ${signal} received, shutting down`);
     stopSimulators();
     stopCommentary();
+    stopSummaries();
+    bridge.stop();
     hub.close(); // tell fans to reconnect; otherwise open sockets keep the server alive
     server.close(() => {
       closePool().finally(() => process.exit(0));

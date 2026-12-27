@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import type { ConnectionStatus } from "../live/socket";
 import { useLiveMatch } from "../live/useLiveMatch";
 import { Ask } from "./Ask";
+import { Summaries } from "./Summaries";
 import { BallFeed } from "./BallFeed";
 import { Chat } from "./Chat";
 import { Leaderboard } from "./Leaderboard";
@@ -102,6 +103,7 @@ export function MatchCentre({ matchId, onLogin }: { matchId: string; onLogin: ()
         <Ask matchId={matchId} onLogin={onLogin} />
         <Chat matchId={matchId} live={match.connection === "live"} onChat={match.onChat} onLogin={onLogin} />
       </div>
+      <Summaries matchId={matchId} />
       <BallFeed balls={balls} />
     </div>
   );
