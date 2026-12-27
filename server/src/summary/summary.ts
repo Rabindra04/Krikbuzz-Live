@@ -1,5 +1,5 @@
-import { onlyKnownNumbers } from "../ask/ask.js";
 import { query } from "../db/pool.js";
+import { onlyKnownNumbers } from "../facts.js";
 import { getMatch, toDelivery, type BallRow } from "../feed/balls.js";
 import { formatOvers, isInningsOver, summarize } from "../feed/cricket.js";
 import { feedEvents } from "../feed/events.js";

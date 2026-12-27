@@ -22,6 +22,19 @@ function writeToken(token: string | null): void {
   }
 }
 
+/** Stops wicket alerts on this phone. The server drops the dead address at the next wicket. */
+async function stopAlerts(): Promise<void> {
+  try {
+    for (const key of Object.keys(window.localStorage)) {
+      if (key.startsWith("krikbuzz.alerts.")) window.localStorage.removeItem(key);
+    }
+    const registration = await navigator.serviceWorker?.getRegistration();
+    await (await registration?.pushManager?.getSubscription())?.unsubscribe();
+  } catch {
+    // Logging out must still work.
+  }
+}
+
 interface Auth {
   user: User | null;
   token: string | null;
@@ -74,6 +87,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       login: async (input) => accept(await apiClient.login(input)),
       signup: async (input) => accept(await apiClient.signup(input)),
       logout: () => {
+        void stopAlerts();
         writeToken(null);
         setToken(null);
         setUser(null);

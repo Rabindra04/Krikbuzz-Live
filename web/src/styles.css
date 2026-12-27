@@ -877,6 +877,7 @@ button:disabled {
   grid-template-columns: minmax(0, 1fr);
   gap: 10px;
 }
+.alerts h2,
 .chat h2 {
   font-family: var(--display);
   font-size: 1.4rem;
@@ -1126,4 +1127,35 @@ button:disabled {
   .score {
     font-size: 7rem;
   }
+}
+
+/* Wicket alerts and the mic button */
+.alerts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.alerts h2,
+.alerts p {
+  margin: 0;
+}
+.alerts > div {
+  flex: 1 1 180px;
+}
+.alerts p {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+.alerts .form-error {
+  flex-basis: 100%;
+  color: var(--wicket);
+}
+.mic {
+  flex: none;
+}
+.mic.listening {
+  color: var(--wicket);
+  border-color: var(--wicket);
 }

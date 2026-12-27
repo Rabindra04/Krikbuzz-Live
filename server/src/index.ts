@@ -8,6 +8,7 @@ import { config } from "./config.js";
 import { runMigrations } from "./db/migrate.js";
 import { closePool } from "./db/pool.js";
 import { startDemoSimulators } from "./feed/simulator.js";
+import { startPush } from "./push/push.js";
 import { hasLlm } from "./llm/gemini.js";
 import { attachHub } from "./ws/hub.js";
 
@@ -31,6 +32,7 @@ async function main() {
 
   const stopCommentary = startCommentary();
   const stopSummaries = startSummaries();
+  const stopPush = startPush();
 
   // The always-live demo match: a new ball every few seconds, forever.
   const stopSimulators = config.simulatorEnabled
@@ -42,6 +44,7 @@ async function main() {
     stopSimulators();
     stopCommentary();
     stopSummaries();
+    stopPush();
     bridge.stop();
     hub.close(); // tell fans to reconnect; otherwise open sockets keep the server alive
     server.close(() => {

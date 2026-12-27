@@ -17,6 +17,7 @@ export async function aiAllows(text: string): Promise<boolean> {
       system: MODERATION_PROMPT,
       prompt: `Chat message: ${JSON.stringify(text)}`,
       json: true,
+      timeoutMs: 4000, // a chat message must not wait long
     });
     const { allowed } = JSON.parse(answer) as { allowed?: unknown };
     if (typeof allowed !== "boolean") throw new Error(`Unexpected moderation answer: ${answer}`);

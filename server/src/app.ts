@@ -10,6 +10,7 @@ import { chatRouter } from "./routes/chat.js";
 import { feedRouter } from "./routes/feed.js";
 import { healthRouter } from "./routes/health.js";
 import { matchesRouter } from "./routes/matches.js";
+import { pushRouter } from "./routes/push.js";
 import { predictionsRouter } from "./routes/predictions.js";
 
 /** Builds the Express app. Kept separate from index.ts so tests can use it without opening a port. */
@@ -27,6 +28,7 @@ export function createApp() {
   app.use("/api", chatRouter);
   app.use("/api", askRouter);
   app.use("/api", summariesRouter);
+  app.use("/api", pushRouter);
   app.use("/api", adminRouter);
 
   app.use(notFound);

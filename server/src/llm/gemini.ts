@@ -12,7 +12,7 @@ interface Request {
 }
 
 /** One question to Gemini. Throws if there is no key, or the call fails or is too slow. */
-export async function askGemini({ system, prompt, json, timeoutMs = 4000 }: Request): Promise<string> {
+export async function askGemini({ system, prompt, json, timeoutMs = 10_000 }: Request): Promise<string> {
   if (!hasLlm()) throw new Error("GEMINI_API_KEY is not set");
   const res = await fetch(
     `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(config.geminiModel)}:generateContent`,

@@ -1,4 +1,5 @@
 import { query } from "../db/pool.js";
+import { onlyKnownNumbers } from "../facts.js";
 import { getMatch, toDelivery, type BallRow } from "../feed/balls.js";
 import { formatOvers, summarize } from "../feed/cricket.js";
 import { getScoreboard } from "../feed/scoreboard.js";
@@ -47,14 +48,6 @@ export async function matchFacts(matchId: string) {
     previousResult: sb.previousResult,
     innings,
   };
-}
-
-const numbers = (text: string) => (text.match(/\d+(\.\d+)?/g) ?? []).map(Number);
-
-/** True when every figure in the answer also appears in the facts. */
-export function onlyKnownNumbers(answer: string, facts: unknown): boolean {
-  const known = new Set(numbers(JSON.stringify(facts)));
-  return numbers(answer).every((n) => known.has(n));
 }
 
 export type Model = (prompt: string) => Promise<string>;

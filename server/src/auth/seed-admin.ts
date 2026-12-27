@@ -13,6 +13,10 @@ export async function seedAdmin(): Promise<void> {
     console.warn("[auth] ADMIN_PASSWORD is shorter than 8 characters, admin account not created.");
     return;
   }
+  if (config.isProduction && config.adminPassword === "change-me-admin") {
+    console.warn("[auth] ADMIN_PASSWORD is still the example value, admin account not created.");
+    return;
+  }
   const existing = await findUserByEmail(config.adminEmail);
   if (existing) {
     if (existing.role !== "admin") {

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useReducer, useState } from "react";
 import { ApiError, getBalls, getScoreboard, liveUrl } from "../api";
 import type { Ball, ChatMessage, Scoreboard } from "../types";
 import { addBalls, addCommentary, emptyFeed, type Feed } from "./feed";
+import { readMatch, saveMatch, type SavedMatch } from "./offline";
 import { LiveSocket, type ConnectionStatus } from "./socket";
 
 /** How many earlier balls to show when the screen opens. */
@@ -13,12 +14,15 @@ export interface LiveMatch {
   scoreboard: Scoreboard | null;
   feed: Feed;
   connection: ConnectionStatus;
+  /** Set while showing the copy saved on this phone: when it was saved. */
+  savedAt: number | null;
 }
 
 type Action =
   | { type: "loading" }
   | { type: "loaded"; scoreboard: Scoreboard; balls: Ball[] }
   | { type: "failed"; error: string }
+  | { type: "offline"; saved: SavedMatch }
   | { type: "ball"; ball: Ball }
   | { type: "commentary"; lines: Map<number, string> }
   | { type: "scoreboard"; scoreboard: Scoreboard }
@@ -30,6 +34,7 @@ const initial: LiveMatch = {
   scoreboard: null,
   feed: emptyFeed,
   connection: "connecting",
+  savedAt: null,
 };
 
 export function reduce(state: LiveMatch, action: Action): LiveMatch {
@@ -42,12 +47,21 @@ export function reduce(state: LiveMatch, action: Action): LiveMatch {
         ...state,
         phase: "ready",
         error: null,
+        savedAt: null,
         scoreboard: action.scoreboard,
         feed: { balls: feed.balls, lastSeq: Math.max(feed.lastSeq, action.scoreboard.lastSeq) },
       };
     }
     case "failed":
       return { ...initial, phase: "error", error: action.error };
+    case "offline":
+      return {
+        ...initial,
+        phase: "ready",
+        scoreboard: action.saved.scoreboard,
+        feed: addBalls(emptyFeed, action.saved.balls),
+        savedAt: action.saved.savedAt,
+      };
     case "ball": {
       const feed = addBalls(state.feed, [action.ball]);
       return feed === state.feed ? state : { ...state, feed };
@@ -126,24 +140,49 @@ export function useLiveMatch(
       }
     }
 
+    // With a saved copy, a missing server is not an error: show the copy and keep trying.
+    let retryTimer: ReturnType<typeof setTimeout> | undefined;
+    let retryNow: (() => void) | null = null;
+    const pause = () =>
+      new Promise<void>((resolve) => {
+        retryNow = resolve;
+        retryTimer = setTimeout(resolve, 5000);
+      }).finally(() => {
+        clearTimeout(retryTimer);
+        retryNow = null;
+      });
+
     async function load() {
       dispatch({ type: "loading" });
-      try {
-        const scoreboard = await getScoreboard(matchId, abort.signal);
-        const balls = await getBalls(matchId, Math.max(0, scoreboard.lastSeq - INITIAL_BALLS), abort.signal);
-        if (stopped) return;
-        lastSeq = Math.max(scoreboard.lastSeq, balls[balls.length - 1]?.seq ?? 0);
-        dispatch({ type: "loaded", scoreboard, balls });
-      } catch (err) {
-        if (stopped) return;
-        const error =
-          err instanceof ApiError
-            ? err.status === 404
-              ? "This match does not exist."
-              : err.message
-            : "Something went wrong. Try again.";
-        dispatch({ type: "failed", error });
-        return;
+      let showingSaved = false;
+      for (;;) {
+        try {
+          const scoreboard = await getScoreboard(matchId, abort.signal);
+          const balls = await getBalls(matchId, Math.max(0, scoreboard.lastSeq - INITIAL_BALLS), abort.signal);
+          if (stopped) return;
+          lastSeq = Math.max(scoreboard.lastSeq, balls[balls.length - 1]?.seq ?? 0);
+          dispatch({ type: "loaded", scoreboard, balls });
+          break;
+        } catch (err) {
+          if (stopped) return;
+          const unreachable = err instanceof ApiError && (err.status === 0 || err.status >= 500);
+          const saved = unreachable ? readMatch(matchId) : null;
+          if (saved) {
+            if (!showingSaved) dispatch({ type: "offline", saved });
+            showingSaved = true;
+            await pause();
+            if (stopped) return;
+            continue;
+          }
+          const error =
+            err instanceof ApiError
+              ? err.status === 404
+                ? "This match does not exist."
+                : err.message
+              : "Something went wrong. Try again.";
+          dispatch({ type: "failed", error });
+          return;
+        }
       }
       socket = new LiveSocket({
         url: (since) => liveUrl(matchId, since),
@@ -167,19 +206,29 @@ export function useLiveMatch(
 
     // The network came back, or the fan returned to the tab: do not wait for the timer.
     const wake = () => {
-      if (document.visibilityState !== "hidden") socket?.reconnectNow();
+      if (document.visibilityState === "hidden") return;
+      retryNow?.();
+      socket?.reconnectNow();
     };
     window.addEventListener("online", wake);
     document.addEventListener("visibilitychange", wake);
 
     return () => {
       stopped = true;
+      clearTimeout(retryTimer);
       abort.abort();
       socket?.stop();
       window.removeEventListener("online", wake);
       document.removeEventListener("visibilitychange", wake);
     };
   }, [matchId, attempt, chatListeners]);
+
+  // Keep the offline copy fresh.
+  useEffect(() => {
+    if (state.phase === "ready" && state.scoreboard && state.savedAt === null) {
+      saveMatch(matchId, state.scoreboard, state.feed.balls);
+    }
+  }, [matchId, state.phase, state.scoreboard, state.feed, state.savedAt]);
 
   return { ...state, retry, onChat };
 }

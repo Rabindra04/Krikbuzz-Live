@@ -9,6 +9,7 @@ import { Chat } from "./Chat";
 import { Leaderboard } from "./Leaderboard";
 import { PredictionCard } from "./PredictionCard";
 import { Scoreboard } from "./Scoreboard";
+import { WicketAlerts } from "./WicketAlerts";
 
 function useOnline(): boolean {
   const [online, setOnline] = useState(() => navigator.onLine !== false);
@@ -25,8 +26,11 @@ function useOnline(): boolean {
   return online;
 }
 
-function ConnectionBar({ status, online }: { status: ConnectionStatus; online: boolean }) {
-  const [tone, text] = !online
+function ConnectionBar({ status, online, savedAt }: { status: ConnectionStatus; online: boolean; savedAt: number | null }) {
+  const time = savedAt && new Date(savedAt).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+  const [tone, text] = savedAt
+    ? (["down", `Offline. Showing the scorecard saved at ${time}.`] as const)
+    : !online
     ? (["down", "You are offline. Missed balls will load when your network is back."] as const)
     : status === "live"
       ? (["live", "Live"] as const)
@@ -95,11 +99,12 @@ export function MatchCentre({ matchId, onLogin }: { matchId: string; onLogin: ()
       <p className="sr-only" aria-live="polite" data-testid="announce">
         {announcement(newest)}
       </p>
-      <ConnectionBar status={match.connection} online={online} />
+      <ConnectionBar status={match.connection} online={online} savedAt={match.savedAt} />
       <div className="column">
         <Scoreboard scoreboard={match.scoreboard} newest={newest} />
         <PredictionCard matchId={matchId} overKey={overKey} onLogin={onLogin} onPick={() => setPicks((n) => n + 1)} />
         <Leaderboard matchId={matchId} refreshKey={`${overKey}.${picks}`} />
+        <WicketAlerts matchId={matchId} onLogin={onLogin} />
         <Ask matchId={matchId} onLogin={onLogin} />
         <Chat matchId={matchId} live={match.connection === "live"} onChat={match.onChat} onLogin={onLogin} />
       </div>
