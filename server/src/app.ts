@@ -1,3 +1,5 @@
+import { existsSync } from "node:fs";
+import path from "node:path";
 import cors from "cors";
 import express from "express";
 import { config } from "./config.js";
@@ -12,6 +14,9 @@ import { healthRouter } from "./routes/health.js";
 import { matchesRouter } from "./routes/matches.js";
 import { pushRouter } from "./routes/push.js";
 import { predictionsRouter } from "./routes/predictions.js";
+
+// The built web app (npm run build). Served from here so the live site has one address.
+const WEB_DIST = path.resolve(import.meta.dirname, "../../web/dist");
 
 /** Builds the Express app. Kept separate from index.ts so tests can use it without opening a port. */
 export function createApp() {
@@ -30,6 +35,15 @@ export function createApp() {
   app.use("/api", summariesRouter);
   app.use("/api", pushRouter);
   app.use("/api", adminRouter);
+
+  if (existsSync(path.join(WEB_DIST, "index.html"))) {
+    app.use(express.static(WEB_DIST));
+    // Page addresses such as /?match=demo open the app; unknown /api paths stay 404.
+    app.use((req, res, next) => {
+      if (req.method !== "GET" || req.path.startsWith("/api") || path.extname(req.path)) return next();
+      res.sendFile("index.html", { root: WEB_DIST });
+    });
+  }
 
   app.use(notFound);
   app.use(errorHandler);
