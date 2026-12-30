@@ -11,7 +11,6 @@ It runs on free hosting, so the first visit can take about a minute to wake up.
 | Role | Email | Password |
 |---|---|---|
 | Fan | demo@email.com | demo1234@ |
-| Admin | admin@krikbuzz.local | Ra@Dep#67@D |
 
 ## Setup
 
@@ -56,3 +55,9 @@ If the AI is busy, the app shows plain text instead.
 I built this project with the help of AI tools, Claude and Lovable, which I used for designing the UI,coding in many areas like Ask the match, Accessibility and dependency upgrades, AI innings summary, Live score ball feed and simulator, Render setup, etc and Docs. I handeled Coding in areas like Two servers with Redis, Login and roles, WebSocket catch-up, Fan chat and moderation, etc along with Debugging the setup, Testing, Git, writing the Core features and deployment on Render.
 
 Inside the app, Google Gemini writes the commentary and summaries, answers questions and moderates chat.
+
+## Future updates
+
+1. **Stricter AI checking**, because a wrong stat would make fans stop trusting the app.
+2. **Always-on hosting**, so the first visit isn't slow.
+3. **Real match data.**
